@@ -59,4 +59,5 @@ Search the code for `[` and `#todo-` to find every placeholder.
 
 - GSAP 3.15 and ScrollTrigger (GreenSock standard no-charge licence): `assets/vendor/`
 - Lenis 1.3 smooth scrolling (MIT): `assets/vendor/LICENSE-lenis.txt`
-- Space Grotesk and Doto fonts (SIL Open Font License): `assets/fonts/`
+- Space Grotesk (text) and Space Mono (accents and dates), SIL Open Font License: `assets/fonts/`
+- Titles and wordmarks use Helvetica Neue from the visitor's device (built into Apple devices; others see Helvetica or Arial). A Monotype web licence would make it the same everywhere.

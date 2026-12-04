@@ -102,11 +102,16 @@
     if (!toneTicking) { toneTicking = true; requestAnimationFrame(updateTone); }
   }
 
-  /* photos are blue until you point at their event */
+  /* photos are blue until you point at their event; pointing at an event also scrambles its title */
   if (fine) {
     $all('.hot').forEach(function (el) {
-      el.addEventListener('mouseenter', function () { el.classList.add('is-hot'); });
+      var title = $('.feature__title', el);
+      el.addEventListener('mouseenter', function () { el.classList.add('is-hot'); if (title) { scramble(title); } });
       el.addEventListener('mouseleave', function () { el.classList.remove('is-hot'); });
+    });
+    $all('.ev').forEach(function (el) {
+      var title = $('.ev__title', el);
+      el.addEventListener('mouseenter', function () { if (title) { scramble(title); } });
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -157,7 +162,8 @@
     var rand = function () { seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) | 0; return (seed >>> 0) / 4294967296; };
     var state = bands.map(function (el) { return { el: el, canvas: $('canvas', el), cells: [], last: -1 }; });
     function layout(st) {
-      var size = window.innerWidth < 768 ? 20 : 30;
+      var grid = st.el.hasAttribute('data-grid');
+      var size = window.innerWidth < 768 ? (grid ? 40 : 20) : (grid ? 60 : 30);
       st.el.style.height = '';
       var rowsFit = Math.max(1, Math.round(st.el.clientHeight / size));
       st.el.style.height = rowsFit * size + 'px';
@@ -193,6 +199,12 @@
         g.fillStyle = cell.accent && lead < FRONT ? cell.accent : to;
         g.fillRect(x0, y0, x1 - x0, y1 - y0);
       }
+      if (st.el.hasAttribute('data-grid')) {
+        g.fillStyle = 'rgba(255,255,255,.08)';
+        var w = st.el.clientWidth, h = st.el.clientHeight, line = Math.max(1, Math.round(sx));
+        for (var gx = 0; gx < w; gx += st.size) { g.fillRect(Math.round(gx * sx), 0, line, st.canvas.height); }
+        for (var gy = h % st.size; gy < h; gy += st.size) { g.fillRect(0, Math.round(gy * sy), st.canvas.width, line); }
+      }
     }
     function progress(st) {
       var r = st.el.getBoundingClientRect(), vh = window.innerHeight;
@@ -211,16 +223,45 @@
   /* ---------- home: 'Where NYC's' darkens as Our Team scrolls in, and lightens again on the way back ---------- */
   var collideSec = $('.collide');
   var teamSec = $('.team-sec');
+  var teamWrap = teamSec && teamSec.closest('section');
   if (collideSec && teamSec) {
+    var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
     var dim = function () {
-      var top = teamSec.getBoundingClientRect().top, vh = window.innerHeight;
-      var k = Math.min(1, Math.max(0, (vh * 0.8 - top) / (vh * 0.45)));
+      var vh = window.innerHeight;
+      var k = clamp((vh * 0.8 - teamSec.getBoundingClientRect().top) / (vh * 0.45));
+      var gone = clamp((vh * 0.2 - collideSec.getBoundingClientRect().bottom) / (vh * 0.3));
+      var t = k * (1 - gone);
       collideSec.style.setProperty('--k', k.toFixed(3));
       collideSec.setAttribute('data-theme', k > 0.5 ? 'night' : 'white');
+      teamWrap.style.setProperty('--t', t.toFixed(3));
+      teamWrap.setAttribute('data-theme', t > 0.5 ? 'night' : 'white');
     };
     window.addEventListener('scroll', dim, { passive: true });
     window.addEventListener('resize', dim);
     dim();
+  }
+
+  /* ---------- footer wordmark: fills the width between the grid's first and last columns,
+     and the page ends at the bottom of the A's triangle ---------- */
+  var mark = $('.footer__mark');
+  if (mark) {
+    var fitMark = function () {
+      var span = $('span', mark), c = cellSize(), avail = root.clientWidth - 2 * c;
+      mark.style.height = 'auto';
+      mark.style.fontSize = '100px';
+      var w = span.getBoundingClientRect().width;
+      var fs = avail / (w / 100);
+      mark.style.fontSize = fs + 'px';
+      var probe = document.createElement('i');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      mark.appendChild(probe);
+      var baseline = probe.getBoundingClientRect().top - mark.getBoundingClientRect().top;
+      mark.removeChild(probe);
+      mark.style.height = Math.round(baseline - fs * 0.28) + 'px';
+    };
+    fitMark();
+    window.addEventListener('resize', debounce(fitMark, 150));
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitMark); }
   }
 
   /* ---------- home: design, tech and research light up ---------- */
