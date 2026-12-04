@@ -41,7 +41,7 @@ def build():
         html = html.replace('{{intro}}', partial('intro.html') if meta.get('intro') == 'yes' else '')
         html = html.replace('{{introFlag}}', 'true' if meta.get('intro') == 'yes' else 'false')
         html = (html.replace('{{title}}', title).replace('{{description}}', meta.get('description', ''))
-                    .replace('{{page}}', meta.get('page', '')).replace('{{root}}', root))
+                    .replace('{{page}}', meta.get('page', '')).replace('{{theme}}', meta.get('theme', 'white')).replace('{{root}}', root))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(html, encoding='utf-8')
         print('built', meta['path'])

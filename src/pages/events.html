@@ -2,10 +2,11 @@
 title: Events
 path: events/index.html
 page: events
+theme: night
 description: Upcoming and past UXPA NYC events: talks, workshops and meetups for New York’s UX community.
 -->
-<section class="sec sec--night sec--top" data-tone="night">
-<div class="wrap"><div class="g3 dk pad-b">
+<section class="sec sec--top" data-theme="night">
+<div class="wrap"><div class="g3 pad-b">
 <p class="eyebrow">Upcoming events</p>
 <div class="evlist">
 <article class="ev is-active">
@@ -20,7 +21,7 @@ description: Upcoming and past UXPA NYC events: talks, workshops and meetups for
 <a class="more" href="design-social/index.html">More info</a>
 <div class="ev__act"><a class="btn btn--lime" href="#todo-tickets">Buy tickets<i aria-hidden="true"></i></a></div>
 </div>
-<img class="ev__img" src="{{root}}assets/img/networking.webp" alt="Members talking at a UXPA NYC meetup" width="1500" height="999" loading="lazy">
+<div class="ev__img tint"><img src="{{root}}assets/img/networking.webp" alt="Members talking at a UXPA NYC meetup" width="1500" height="999" loading="lazy"></div>
 </div>
 </article>
 <article class="ev">
@@ -35,22 +36,35 @@ description: Upcoming and past UXPA NYC events: talks, workshops and meetups for
 <a class="more" href="design-social/index.html">More info</a>
 <div class="ev__act"><a class="btn btn--lime" href="#todo-tickets">Buy tickets<i aria-hidden="true"></i></a></div>
 </div>
-<img class="ev__img" src="{{root}}assets/img/audience.webp" alt="An audience listening to a talk" width="1500" height="1000" loading="lazy">
+<div class="ev__img tint"><img src="{{root}}assets/img/audience.webp" alt="An audience listening to a talk" width="1500" height="1000" loading="lazy"></div>
+</div>
+</article>
+<article class="ev">
+<button class="ev__head" type="button" aria-expanded="false">
+<span class="date">[Date]</span>
+<span class="ev__title" data-scramble>Design Therapy</span>
+</button>
+<div class="ev__body">
+<div class="ev__text">
+<p class="meta">[Time] · [Place]</p>
+<p>Looking to rant? A no-judgement space to discuss, discover and vent about UX, AI, jobs and career. A UXPA career support group, with Smart Design.</p>
+<a class="more" href="#todo-design-therapy">More info</a>
+<div class="ev__act"><a class="btn btn--lime" href="#todo-tickets">Buy tickets<i aria-hidden="true"></i></a></div>
+</div>
+<div class="ev__img tint"><img src="{{root}}assets/img/talk.webp" alt="A speaker presenting to the group" width="720" height="480" loading="lazy"></div>
 </div>
 </article>
 </div>
 </div></div>
 </section>
 
-<div class="band band--night-to-white" aria-hidden="true"><i></i><i></i><i></i></div>
-
-<section class="sec" data-tone="white">
+<section class="sec" data-theme="white">
 <div class="wrap"><div class="g3 pad-t pad-b">
-<p class="eyebrow eyebrow--muted">Past events</p>
+<p class="eyebrow">Past events</p>
 <ul class="past">
-<li><img src="{{root}}assets/img/talk.webp" alt="" width="720" height="480" loading="lazy"><p>Happy Hour and UX Bingo</p><p class="past__date">Aug 17, 2022</p></li>
-<li><img src="{{root}}assets/img/stage.webp" alt="" width="1500" height="1000" loading="lazy"><p>[Past event name]</p><p class="past__date">[Date]</p></li>
-<li><img src="{{root}}assets/img/audience.webp" alt="" width="1500" height="1000" loading="lazy"><p>[Past event name]</p><p class="past__date">[Date]</p></li>
+<li class="hot"><div class="tint"><img src="{{root}}assets/img/talk.webp" alt="" width="720" height="480" loading="lazy"></div><p>Happy Hour and UX Bingo</p><p class="past__date">Aug 17, 2022</p></li>
+<li class="hot"><div class="tint"><img src="{{root}}assets/img/stage.webp" alt="" width="1500" height="1000" loading="lazy"></div><p>[Past event name]</p><p class="past__date">[Date]</p></li>
+<li class="hot"><div class="tint"><img src="{{root}}assets/img/audience.webp" alt="" width="1500" height="1000" loading="lazy"></div><p>[Past event name]</p><p class="past__date">[Date]</p></li>
 </ul>
 </div></div>
 </section>

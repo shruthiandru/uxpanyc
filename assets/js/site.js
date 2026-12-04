@@ -26,9 +26,10 @@
     el.setAttribute('data-text', target);
     if (/^(H[1-6]|A|BUTTON)$/.test(el.tagName) && !el.closest('[aria-label]')) { el.setAttribute('aria-label', target); }
     el._busy = true;
-    var n = 0, step = Math.max(1, Math.ceil(target.length / 14));
+    var frame = 0, hold = 5, step = Math.max(1, Math.ceil(target.length / 14)), n = 0;
     var timer = setInterval(function () {
-      n += step;
+      frame += 1;
+      n = frame <= hold ? 0 : (frame - hold) * step;
       var out = '';
       for (var i = 0; i < target.length; i += 1) {
         var ch = target[i];
@@ -83,19 +84,89 @@
   });
 
   var toneTicking = false;
+  var heroEl = $('.hero');
   function updateTone() {
     toneTicking = false;
     var y = window.innerWidth < 768 ? 40 : 56;
-    var stack = document.elementsFromPoint ? document.elementsFromPoint(window.innerWidth / 2, y) : [];
-    for (var i = 0; i < stack.length; i += 1) {
-      if (nav.contains(stack[i])) { continue; }
-      var owner = stack[i].closest('[data-tone]');
-      if (owner && owner !== nav) { nav.setAttribute('data-tone', owner.getAttribute('data-tone')); return; }
-    }
+    if (heroEl && heroEl.getBoundingClientRect().bottom > y) { nav.setAttribute('data-tone', heroEl.getAttribute('data-tone')); return; }
+    nav.setAttribute('data-tone', root.classList.contains('t-night') ? 'night' : 'white');
   }
   function onScroll() {
     if (!nav.classList.contains('is-open')) { nav.classList.toggle('is-compact', window.scrollY > 80); }
-    if (!toneTicking) { toneTicking = true; requestAnimationFrame(updateTone); }
+    if (!toneTicking) { toneTicking = true; requestAnimationFrame(function () { checkTheme(); updateTone(); }); }
+  }
+
+  /* ---------- the whole page flips between black and white ----------
+     Each section says which it is (data-theme). When the section under the middle of the window
+     changes, the page takes its colours, and the background changes square by square: the new
+     colour takes over from the bottom (scrolling down) or the top (scrolling up) in a ragged front,
+     and a few squares at the front flash the logo colours. At rest there are no squares at all. */
+  var bgfx = $('.bgfx');
+  var themed = $all('[data-theme]');
+  var THEME = { night: '#0A0C14', white: '#FFFFFF' };
+  var ACCENTS = ['#42B500', '#00BDEC', '#CEEAB0', '#7EC4A7', '#6CC4E4'];
+  var current = root.classList.contains('t-night') ? 'night' : 'white';
+  var lastY = window.scrollY, themeReady = false;
+  function checkTheme() {
+    var y = window.innerHeight * 0.55, found = null;
+    for (var i = 0; i < themed.length; i += 1) {
+      var r = themed[i].getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) { found = themed[i].getAttribute('data-theme'); }
+    }
+    var down = window.scrollY >= lastY;
+    lastY = window.scrollY;
+    if (found && found !== current) { setTheme(found, down, !themeReady); }
+    themeReady = true;
+  }
+  function setTheme(t, down, instant) {
+    var from = current;
+    current = t;
+    root.classList.remove('t-night', 't-white');
+    root.classList.add('t-' + t);
+    if (!instant && !reduced && bgfx) { dissolve(THEME[from], down); }
+  }
+  function dissolve(from, down) {
+    var size = cellSize(), w = window.innerWidth, h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgfx.width = Math.round(w * dpr);
+    bgfx.height = Math.round(h * dpr);
+    var g = bgfx.getContext('2d');
+    var cols = Math.ceil(w / size), rows = Math.ceil(h / size), cells = [];
+    var JITTER = 0.5, FRONT = 0.08;
+    for (var r = 0; r < rows; r += 1) {
+      var edge = rows > 1 ? (down ? (rows - 1 - r) : r) / (rows - 1) : 0;
+      for (var c = 0; c < cols; c += 1) {
+        cells.push({
+          x: Math.round(c * size * dpr), y: Math.round(r * size * dpr),
+          w: Math.round((c + 1) * size * dpr) - Math.round(c * size * dpr),
+          h: Math.round((r + 1) * size * dpr) - Math.round(r * size * dpr),
+          t: (edge * (1 - JITTER) + Math.random() * JITTER) * (1 - FRONT),
+          accent: Math.random() < 0.2 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)] : null
+        });
+      }
+    }
+    var start = performance.now(), duration = 700;
+    cancelAnimationFrame(bgfx._raf);
+    (function frame(now) {
+      var p = Math.min(1, (now - start) / duration);
+      g.clearRect(0, 0, bgfx.width, bgfx.height);
+      for (var i = 0; i < cells.length; i += 1) {
+        var cell = cells[i], lead = p - cell.t;
+        if (lead > 0 && !(cell.accent && lead < FRONT)) { continue; }
+        g.fillStyle = lead > 0 ? cell.accent : from;
+        g.fillRect(cell.x, cell.y, cell.w, cell.h);
+      }
+      if (p < 1) { bgfx._raf = requestAnimationFrame(frame); }
+      else { g.clearRect(0, 0, bgfx.width, bgfx.height); }
+    })(start);
+  }
+
+  /* photos are blue until you point at their event */
+  if (fine) {
+    $all('.hot').forEach(function (el) {
+      el.addEventListener('mouseenter', function () { el.classList.add('is-hot'); });
+      el.addEventListener('mouseleave', function () { el.classList.remove('is-hot'); });
+    });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -200,19 +271,20 @@
         if (hasGsap) { ScrollTrigger.refresh(); }
       };
       if (hasGsap) {
-        gsap.to(box.children, { opacity: 0, duration: 0.18, ease: 'none', stagger: { amount: 0.6, from: 'random' }, onComplete: end });
+        gsap.to(box.children, { opacity: 0, duration: 0.12, ease: 'none', stagger: { amount: 0.4, from: 'random' }, onComplete: end });
       } else { end(); }
     };
     ['click', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, finish, { once: true, passive: true });
     });
-    video.addEventListener('ended', function () { setTimeout(finish, 300); });
+    video.addEventListener('timeupdate', function () { if (video.currentTime >= 1.8) { finish(); } });
+    video.addEventListener('ended', finish);
     var started = false;
     video.addEventListener('playing', function () { started = true; });
     var p = video.play();
     if (p && p.catch) { p.catch(finish); }
     setTimeout(function () { if (!started) { finish(); } }, 1500);
-    setTimeout(finish, 6000);
+    setTimeout(finish, 4000);
   }
 
   if (hasGsap) {

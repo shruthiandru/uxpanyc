@@ -3,7 +3,7 @@
 The new site for UXPA NYC: Home, Mission, Events (with an event page), Join us and Donate.
 Plain HTML, CSS and JavaScript with no framework. Every push to `main` deploys it to GitHub Pages.
 
-Designs: the "Final" boards on the Claude design canvas are the source of truth for layout, colour and type.
+Designs: the "Final" boards on the Claude design canvas set the layout, colour and type; tweaks made after December 4, 2026 live only in this code.
 
 ## Edit content
 
@@ -32,6 +32,8 @@ One-time setup, if the first run fails at "Configure Pages": repository **Settin
 - **Hero**: gradient grid; squares light up in the logo colours under the pointer; UXPA NYC scrambles on hover.
 - **Hero to punch card**: on scroll the hero folds into the punch card on the dark grid (GSAP ScrollTrigger).
 - **Menu**: rounded glass bar that shrinks to a pill while scrolling. Open, it gets the punch-card corner and takes its colours from the page underneath (hero, dark or white).
+- **Black and white**: the whole page flips between black and white as sections reach the middle of the window; the new colour takes over the background square by square, with a few squares flashing the logo colours.
+- **Photos**: blue-tinted everywhere; an event's photo turns full colour while you point at that event.
 - **Events page**: the open event becomes the punch card. Hover on desktop, tap on phones.
 - **Event page**: sticky date and Buy tickets on desktop; a ticket bar slides up on phones.
 - **Reduced motion**: with the system setting on, there is no intro, no fold, no scramble and no smooth scrolling. Everything is still there, just still.
@@ -41,11 +43,11 @@ One-time setup, if the first run fails at "Configure Pages": repository **Settin
 Search the code for `[` and `#todo-` to find every placeholder.
 
 - Links: tickets, donate, join, renew, volunteer, mentor and mentee forms, sponsor contact, directions (`#todo-…`).
-- Copy in brackets: `[EMAIL]`, `[Time]`, `[PRICE]`, speaker, schedule, partner, past events, team names and roles.
+- Copy in brackets: `[EMAIL]`, `[Time]`, `[PRICE]`, speaker, schedule, partner, past events, team names and roles, and Design Therapy's date, time and place.
 - Team portraits and sponsor logos (placeholders now).
 - Donate page: confirm the tax wording for a 501(c)(6).
 - Photos come from the previous site's repository. Confirm the chapter has the rights to use them.
-- The Statue of Liberty halftone is adapted from a photo by Carlos Delgado (Wikimedia Commons, CC BY-SA 3.0). The credit in the footer must stay.
+- The Statue of Liberty halftone is adapted from a photo by Carlos Delgado (Wikimedia Commons, CC BY-SA 3.0); its credit sits under the image. It is due to be replaced with a public-domain National Park Service photo, after which the credit can go.
 
 ## Known accessibility gaps (design decisions to revisit)
 
