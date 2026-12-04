@@ -137,10 +137,15 @@
       var phone = window.innerWidth < 768;
       return { x: phone ? 24 : Math.min(120, window.innerWidth * 0.0833), y: phone ? 88 : 120, c: phone ? 36 : 48 };
     };
+    var fitPhone = function (p) {
+      if (window.innerWidth >= 768) { hero.style.removeProperty('--ux'); return; }
+      var w = hero.offsetWidth, base = Math.min(w * 0.3385, 200), target = (w - 2 * (24 + 60)) / 2.58;
+      hero.style.setProperty('--ux', (base + (target - base) * Math.min(1, p / 0.9)).toFixed(2) + 'px');
+    };
     var tl = gsap.timeline({
       scrollTrigger: {
         trigger: hero, start: 'top top', end: '+=90%', scrub: 0.6, pin: true, invalidateOnRefresh: true,
-        onUpdate: function (st) { hero.setAttribute('data-tone', st.progress > 0.45 ? 'night' : 'gradient'); onScroll(); }
+        onUpdate: function (st) { hero.setAttribute('data-tone', st.progress > 0.45 ? 'night' : 'gradient'); fitPhone(st.progress); onScroll(); }
       }
     });
     tl.fromTo(card,
@@ -221,25 +226,120 @@
   })();
 
   /* ---------- home: 'Where NYC's' darkens as Our Team scrolls in, and lightens again on the way back ---------- */
+  var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
+
+  /* ---------- home: "where nyc's..." stays dark, then fades to white as Our team comes in
+     (fully white once Our team fills the lower half of the window) ---------- */
   var collideSec = $('.collide');
-  var teamSec = $('.team-sec');
-  var teamWrap = teamSec && teamSec.closest('section');
-  if (collideSec && teamSec) {
-    var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
-    var dim = function () {
+  if (collideSec) {
+    var flip = function () {
       var vh = window.innerHeight;
-      var k = clamp((vh * 0.8 - teamSec.getBoundingClientRect().top) / (vh * 0.45));
-      var gone = clamp((vh * 0.2 - collideSec.getBoundingClientRect().bottom) / (vh * 0.3));
-      var t = k * (1 - gone);
+      var k = 1 - clamp((vh * 0.9 - collideSec.getBoundingClientRect().bottom) / (vh * 0.4));
       collideSec.style.setProperty('--k', k.toFixed(3));
       collideSec.setAttribute('data-theme', k > 0.5 ? 'night' : 'white');
-      teamWrap.style.setProperty('--t', t.toFixed(3));
-      teamWrap.setAttribute('data-theme', t > 0.5 ? 'night' : 'white');
     };
-    window.addEventListener('scroll', dim, { passive: true });
-    window.addEventListener('resize', dim);
-    dim();
+    window.addEventListener('scroll', flip, { passive: true });
+    window.addEventListener('resize', flip);
+    flip();
+
+    /* pointing at the illustration lights it up square by square, in the bright image's colours */
+    var glow = document.createElement('canvas'), g = glow.getContext('2d'), bright = new Image(), lit = {}, running = false, CELL = 60;
+    glow.className = 'collide__glow'; glow.setAttribute('aria-hidden', 'true');
+    collideSec.insertBefore(glow, collideSec.firstChild);
+    bright.src = collideSec.getAttribute('data-bright');
+    var size = function () { var d = window.devicePixelRatio || 1; glow.width = collideSec.offsetWidth * d; glow.height = collideSec.offsetHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+    size(); window.addEventListener('resize', size);
+    var paint = function () {
+      var W = collideSec.offsetWidth, H = collideSec.offsetHeight, now = performance.now(), alive = false;
+      g.clearRect(0, 0, W, H);
+      if (bright.complete && bright.naturalWidth) {
+        var s = Math.max(W / bright.naturalWidth, H / bright.naturalHeight), ox = (W - bright.naturalWidth * s) / 2, oy = (H - bright.naturalHeight * s) / 2;
+        Object.keys(lit).forEach(function (key) {
+          var a = 1 - Math.max(0, now - lit[key] - 250) / 1100;
+          if (a <= 0) { delete lit[key]; return; }
+          alive = true;
+          var ij = key.split(','), x = ij[0] * CELL, y = ij[1] * CELL;
+          g.globalAlpha = a;
+          g.drawImage(bright, (x - ox) / s, (y - oy) / s, CELL / s, CELL / s, x, y, CELL, CELL);
+        });
+        g.globalAlpha = 1;
+      }
+      running = alive;
+      if (alive) { requestAnimationFrame(paint); }
+    };
+    collideSec.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') { return; }
+      var r = collideSec.getBoundingClientRect();
+      lit[Math.floor((e.clientX - r.left) / CELL) + ',' + Math.floor((e.clientY - r.top) / CELL)] = performance.now();
+      if (!running) { running = true; requestAnimationFrame(paint); }
+    });
   }
+
+  /* ---------- home: event slides. ?stack=still, dim (default), shrink or off to compare ---------- */
+  var stack = $('.stack');
+  if (stack) {
+    var pick = (location.search.match(/[?&]stack=(still|dim|shrink|off)/) || [])[1] || 'dim';
+    if (reduced && pick !== 'off') { pick = 'still'; }
+    root.classList.add('stack-' + pick);
+    var slides = $all('.sec', stack).filter(function (s) { return s.parentNode === stack; });
+    var place = function () {
+      var vh = window.innerHeight;
+      slides.forEach(function (s) {
+        var h = s.offsetHeight;
+        s.style.setProperty('--stick', Math.min(0, vh - h) + 'px');
+        s.style.transformOrigin = '50% ' + Math.round(Math.max(h - vh / 2, h / 2)) + 'px';
+      });
+    };
+    var cover = function () {
+      var vh = window.innerHeight;
+      slides.forEach(function (s, i) {
+        var next = slides[i + 1];
+        if (next) { s.style.setProperty('--cover', clamp((vh - next.getBoundingClientRect().top) / vh).toFixed(3)); }
+      });
+    };
+    var dots = document.createElement('nav');
+    dots.className = 'dots';
+    dots.setAttribute('aria-label', 'Event slides');
+    slides.forEach(function (s, i) {
+      var b = document.createElement('button'), t = $('.feature__title', s);
+      b.type = 'button';
+      b.setAttribute('aria-label', (t ? t.textContent : 'Slide') + ' (' + (i + 1) + ' of ' + slides.length + ')');
+      b.addEventListener('click', function () {
+        var y = stack.getBoundingClientRect().top + window.pageYOffset;
+        for (var k = 0; k < i; k++) { y += slides[k].offsetHeight; }
+        if (typeof lenis !== 'undefined' && lenis) { lenis.scrollTo(y); } else { window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' }); }
+      });
+      dots.appendChild(b);
+    });
+    document.body.appendChild(dots);
+    var markDots = function () {
+      var vh = window.innerHeight, r = stack.getBoundingClientRect(), on = r.top <= vh * 0.5 && r.bottom >= vh * 0.5, at = 0;
+      slides.forEach(function (s, i) { if (s.getBoundingClientRect().top <= vh * 0.5) { at = i; } });
+      dots.classList.toggle('is-on', on);
+      Array.prototype.forEach.call(dots.children, function (b, i) { b.setAttribute('aria-current', i === at ? 'true' : 'false'); });
+    };
+    window.addEventListener('scroll', markDots, { passive: true });
+    window.addEventListener('resize', markDots);
+    markDots();
+    if (pick !== 'off') {
+      place(); cover();
+      window.addEventListener('scroll', cover, { passive: true });
+      window.addEventListener('resize', function () { place(); cover(); });
+      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { place(); cover(); }); }
+    }
+  }
+
+  /* ---------- dates: 01.17.27, and the month when you point at the event ---------- */
+  var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  $all('.date').forEach(function (d) {
+    var m = d.textContent.trim().match(/^(\d\d)\.(\d\d)\.(\d\d)$/);
+    if (!m || +m[1] < 1 || +m[1] > 12) { return; }
+    var num = document.createElement('span'), word = document.createElement('span');
+    num.className = 'd-num'; while (d.firstChild) { num.appendChild(d.firstChild); }
+    word.className = 'd-word'; word.setAttribute('aria-hidden', 'true');
+    word.innerHTML = MONTHS[+m[1] - 1] + ' ' + (+m[2]) + '<span> \u2019' + m[3] + '</span>';
+    d.appendChild(num); d.appendChild(word);
+  });
 
   /* ---------- footer wordmark: fills the width between the grid's first and last columns,
      and the page ends at the bottom of the A's triangle ---------- */
@@ -257,24 +357,24 @@
       mark.appendChild(probe);
       var baseline = probe.getBoundingClientRect().top - mark.getBoundingClientRect().top;
       mark.removeChild(probe);
-      mark.style.height = Math.round(baseline - fs * 0.28) + 'px';
+      mark.style.height = Math.round(baseline - fs * 0.13) + 'px';
     };
     fitMark();
     window.addEventListener('resize', debounce(fitMark, 150));
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitMark); }
   }
 
-  /* ---------- home: design, tech and research light up ---------- */
+  /* ---------- home: the words light up one after another as you scroll: where nyc's, design, tech, research, worlds collide ---------- */
   var collide = $('#collide');
   if (collide) {
-    var words = $all('.w', collide);
+    var words = $all('.w', collide), STEPS = 5;
     var light = function () {
       if (reduced) { words.forEach(function (w) { w.classList.add('on'); }); return; }
       var r = collide.getBoundingClientRect();
       var vh = window.innerHeight;
-      var p = (vh * 0.85 - r.top) / (vh * 0.5);
-      var lit = p <= 0 ? 0 : (p >= 1 ? 3 : Math.floor(p * 3));
-      words.forEach(function (w, i) { w.classList.toggle('on', i < lit); });
+      var p = (vh * 0.85 - r.top) / (vh * 0.6);
+      var lit = p <= 0 ? 0 : (p >= 1 ? STEPS : Math.floor(p * STEPS));
+      words.forEach(function (w) { w.classList.toggle('on', +w.getAttribute('data-step') < lit); });
     };
     window.addEventListener('scroll', light, { passive: true });
     light();

@@ -48,7 +48,6 @@ Search the code for `[` and `#todo-` to find every placeholder.
 - Team portraits and sponsor logos (placeholders now).
 - Donate page: confirm the tax wording for a 501(c)(6).
 - Photos come from the previous site's repository. Confirm the chapter has the rights to use them.
-- The Statue of Liberty halftone is adapted from a photo by Carlos Delgado (Wikimedia Commons, CC BY-SA 3.0); its credit sits under the image. It is due to be replaced with a public-domain National Park Service photo, after which the credit can go.
 
 ## Known accessibility gaps (design decisions to revisit)
 
@@ -61,3 +60,11 @@ Search the code for `[` and `#todo-` to find every placeholder.
 - Lenis 1.3 smooth scrolling (MIT): `assets/vendor/LICENSE-lenis.txt`
 - Space Grotesk (text) and Space Mono (accents and dates), SIL Open Font License: `assets/fonts/`
 - Titles and wordmarks use Helvetica Neue from the visitor's device (built into Apple devices; others see Helvetica or Arial). A Monotype web licence would make it the same everywhere.
+
+## Added 4 December 2026
+- Type: everything is lowercase (set on `body`), with full stops on headlines. Labels, menu, buttons and dates use Space Mono. The hero reads "uxpa NYC." and the footer wordmark "uxpanyc".
+- Dates show 01.17.27; pointing at an event shows the month (jan 17 '27).
+- Home: the events and Donate slide up over each other and dim when covered. Four dots on the left show where you are and jump to any slide. Try `?stack=still`, `?stack=shrink` or `?stack=off` on the home page to compare.
+- Home: "where nyc's design, tech and research worlds collide." sits on the illustration (assets/img/collide-dim.webp). Its words light up as you scroll, squares light up under the pointer from assets/img/collide-bright.webp, and the section fades to white as Our team comes in. The two images are the supplied artwork with the words painted out: replace them with the clean originals when available.
+- Phones: the punch card keeps 1.5 grid rows inside its edges; the Donate page button comes after both paragraphs; the menu sits 24px from the top.
+- Reduced motion: transitions are off entirely (a tiny transition delayed measurements and broke the footer wordmark).
