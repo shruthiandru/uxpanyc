@@ -16,11 +16,13 @@
   --ease:cubic-bezier(.2,.7,.1,1);
 }
 @media (max-width:1279px){:root{--e:60px;--pad:96px}}
-/* page theme: the whole page flips between black and white as sections come into view (site.js) */
-html.t-white{--bg:#fff;--fg:var(--navy);--fg2:var(--navy);--fg3:var(--muted);--l:rgba(19,26,64,.14);--sep:rgba(19,26,64,.16);--btn:var(--indigo);--btn-ink:#fff}
-html.t-night{--bg:var(--night);--fg:var(--vellum);--fg2:var(--soft);--fg3:var(--concrete);--l:rgba(255,255,255,.16);--sep:rgba(255,255,255,.2);--btn:var(--lime);--btn-ink:var(--navy)}
-html{background:var(--bg)}
-.bgfx{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+/* section colours: every section is black or white (data-theme) and sets the colours used inside it */
+:root,[data-theme=white]{--bg:#fff;--fg:var(--navy);--fg2:var(--navy);--fg3:var(--muted);--l:rgba(19,26,64,.14);--sep:rgba(19,26,64,.16);--btn:var(--indigo);--btn-ink:#fff}
+[data-theme=night]{--bg:var(--night);--fg:var(--vellum);--fg2:var(--soft);--fg3:var(--concrete);--l:rgba(255,255,255,.16);--sep:rgba(255,255,255,.2);--btn:var(--lime);--btn-ink:var(--navy)}
+[data-theme]{background:var(--bg);color:var(--fg)}
+/* pixel band (after the previous site's pixel scroll): the next section's colour takes over square by square as you scroll */
+.pixel-band{position:relative;height:clamp(200px,34vh,360px)}
+.pixel-band canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .eyebrow,.meta,.muted,.strip p,.ev,.ev__text p,.past__date,.team__name+p,.detail__lbl,.sched span,.footer-free{transition:color .5s}
 .rows .row,.values details,.sched li,.price li,.logos li,.ev{transition:border-color .5s,color .5s}
 @media (max-width:767px){:root{--e:20px;--cell:40px;--pad:72px}}
@@ -28,7 +30,7 @@ html{background:var(--bg)}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html.intro-on{overflow:hidden}
-body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;font-size:17px;line-height:1.6;color:var(--fg);-webkit-font-smoothing:antialiased;transition:color .5s}
+body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;font-size:17px;line-height:1.6;color:var(--navy);background:#fff;-webkit-font-smoothing:antialiased}
 img,video{display:block;max-width:100%;height:auto}
 p,h1,h2,h3{margin:0}
 h1,h2,h3{font-weight:700}
@@ -171,10 +173,10 @@ a:hover{text-decoration-thickness:3px}
 @media (max-width:767px){.strip{grid-template-columns:1fr;row-gap:24px;padding:24px 20px 0}.feature{height:440px}.feature__title{left:20px;right:20px;bottom:36px}}
 
 /* ---------- home: where worlds collide ---------- */
-.collide{position:relative;overflow:hidden;padding:var(--pad) var(--e) calc(var(--pad) + 40px)}
+.collide{--k:0;position:relative;overflow:hidden;padding:var(--pad) var(--e) calc(var(--pad) + 40px);background:color-mix(in srgb,#0A0C14 calc(var(--k) * 100%),#fff);color:color-mix(in srgb,#F1F2EF calc(var(--k) * 100%),#131A40)}
 .collide__img{position:absolute;left:calc(var(--e) + (100% - 2 * var(--e)) * .08);top:var(--pad);width:min(54%,780px);margin:0}
-.collide__img img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 10%;opacity:.24}
-.collide__img figcaption{margin-top:8px;font-size:11px;line-height:1.4;color:var(--fg3)}
+.collide__img img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 10%;opacity:.24;filter:invert(var(--k))}
+.collide__img figcaption{margin-top:8px;font-size:11px;line-height:1.4;color:color-mix(in srgb,#A5ABA9 calc(var(--k) * 100%),#55595A)}
 .collide__img figcaption a{color:inherit}
 .collide__text{position:relative;z-index:1;font-size:clamp(40px,9.6vw,138px);line-height:1;letter-spacing:-.015em;text-transform:uppercase}
 .collide__text>span{display:block}
@@ -184,7 +186,8 @@ a:hover{text-decoration-thickness:3px}
 .collide__text>span:nth-child(4){padding-left:42%}
 .collide__text>span:nth-child(5){padding-left:58%}
 .w{font-weight:inherit;color:#C5C9D2;transition:color .6s}
-.w1.on{color:var(--green)}.w2.on{color:var(--cyan)}.w3.on{color:var(--indigo)}
+.w{color:color-mix(in srgb,#3A3F4F calc(var(--k) * 100%),#C5C9D2)}
+.w1.on{color:var(--green)}.w2.on{color:var(--cyan)}.w3.on{color:color-mix(in srgb,#8FA6E8 calc(var(--k) * 100%),#303E8A)}
 @media (max-width:767px){
   .collide__text{font-size:10vw}
   .collide__text>span:nth-child(1),.collide__text>span:nth-child(3){padding-left:0}
@@ -350,9 +353,6 @@ a:hover{text-decoration-thickness:3px}
   .footer__cols a{padding:4px 0}
   .footer__mark{padding-top:80px}
 }
-
-/* without JavaScript the page cannot flip, so dark sections paint their own background */
-html:not(.js) [data-theme=night]{background:var(--night);color:var(--vellum)}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){

@@ -89,76 +89,17 @@
     toneTicking = false;
     var y = window.innerWidth < 768 ? 40 : 56;
     if (heroEl && heroEl.getBoundingClientRect().bottom > y) { nav.setAttribute('data-tone', heroEl.getAttribute('data-tone')); return; }
-    nav.setAttribute('data-tone', root.classList.contains('t-night') ? 'night' : 'white');
+    var stack = document.elementsFromPoint ? document.elementsFromPoint(window.innerWidth / 2, y) : [];
+    for (var i = 0; i < stack.length; i += 1) {
+      if (nav.contains(stack[i])) { continue; }
+      if (stack[i].closest('.pixel-band')) { continue; }
+      var owner = stack[i].closest('[data-theme]');
+      if (owner) { nav.setAttribute('data-tone', owner.getAttribute('data-theme')); return; }
+    }
   }
   function onScroll() {
     if (!nav.classList.contains('is-open')) { nav.classList.toggle('is-compact', window.scrollY > 80); }
-    if (!toneTicking) { toneTicking = true; requestAnimationFrame(function () { checkTheme(); updateTone(); }); }
-  }
-
-  /* ---------- the whole page flips between black and white ----------
-     Each section says which it is (data-theme). When the section under the middle of the window
-     changes, the page takes its colours, and the background changes square by square: the new
-     colour takes over from the bottom (scrolling down) or the top (scrolling up) in a ragged front,
-     and a few squares at the front flash the logo colours. At rest there are no squares at all. */
-  var bgfx = $('.bgfx');
-  var themed = $all('[data-theme]');
-  var THEME = { night: '#0A0C14', white: '#FFFFFF' };
-  var ACCENTS = ['#42B500', '#00BDEC', '#CEEAB0', '#7EC4A7', '#6CC4E4'];
-  var current = root.classList.contains('t-night') ? 'night' : 'white';
-  var lastY = window.scrollY, themeReady = false;
-  function checkTheme() {
-    var y = window.innerHeight * 0.55, found = null;
-    for (var i = 0; i < themed.length; i += 1) {
-      var r = themed[i].getBoundingClientRect();
-      if (r.top <= y && r.bottom > y) { found = themed[i].getAttribute('data-theme'); }
-    }
-    var down = window.scrollY >= lastY;
-    lastY = window.scrollY;
-    if (found && found !== current) { setTheme(found, down, !themeReady); }
-    themeReady = true;
-  }
-  function setTheme(t, down, instant) {
-    var from = current;
-    current = t;
-    root.classList.remove('t-night', 't-white');
-    root.classList.add('t-' + t);
-    if (!instant && !reduced && bgfx) { dissolve(THEME[from], down); }
-  }
-  function dissolve(from, down) {
-    var size = cellSize(), w = window.innerWidth, h = window.innerHeight;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    bgfx.width = Math.round(w * dpr);
-    bgfx.height = Math.round(h * dpr);
-    var g = bgfx.getContext('2d');
-    var cols = Math.ceil(w / size), rows = Math.ceil(h / size), cells = [];
-    var JITTER = 0.5, FRONT = 0.08;
-    for (var r = 0; r < rows; r += 1) {
-      var edge = rows > 1 ? (down ? (rows - 1 - r) : r) / (rows - 1) : 0;
-      for (var c = 0; c < cols; c += 1) {
-        cells.push({
-          x: Math.round(c * size * dpr), y: Math.round(r * size * dpr),
-          w: Math.round((c + 1) * size * dpr) - Math.round(c * size * dpr),
-          h: Math.round((r + 1) * size * dpr) - Math.round(r * size * dpr),
-          t: (edge * (1 - JITTER) + Math.random() * JITTER) * (1 - FRONT),
-          accent: Math.random() < 0.2 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)] : null
-        });
-      }
-    }
-    var start = performance.now(), duration = 700;
-    cancelAnimationFrame(bgfx._raf);
-    (function frame(now) {
-      var p = Math.min(1, (now - start) / duration);
-      g.clearRect(0, 0, bgfx.width, bgfx.height);
-      for (var i = 0; i < cells.length; i += 1) {
-        var cell = cells[i], lead = p - cell.t;
-        if (lead > 0 && !(cell.accent && lead < FRONT)) { continue; }
-        g.fillStyle = lead > 0 ? cell.accent : from;
-        g.fillRect(cell.x, cell.y, cell.w, cell.h);
-      }
-      if (p < 1) { bgfx._raf = requestAnimationFrame(frame); }
-      else { g.clearRect(0, 0, bgfx.width, bgfx.height); }
-    })(start);
+    if (!toneTicking) { toneTicking = true; requestAnimationFrame(updateTone); }
   }
 
   /* photos are blue until you point at their event */
@@ -201,6 +142,85 @@
       { clipPath: function () { return poly(0, 0, hero.offsetWidth, hero.offsetHeight, 0); } },
       { clipPath: function () { var i = inset(); return poly(i.x, i.y, hero.offsetWidth - i.x, hero.offsetHeight - i.y, i.c); }, ease: 'none' })
       .fromTo(holes, { opacity: 0 }, { opacity: 1, stagger: 0.05, duration: 0.3, ease: 'none' }, 0.6);
+  }
+
+  /* ---------- pixel bands ----------
+     A band starts in its data-from colour; as it scrolls up through the window its squares switch to
+     data-to from the bottom up in a ragged front, and a few squares at the front flash a logo colour.
+     The pattern is fixed per visit, so scrolling back up plays it in reverse. */
+  (function () {
+    var bands = $all('.pixel-band');
+    if (!bands.length) { return; }
+    var ACCENTS = ['#42B500', '#00BDEC', '#CEEAB0', '#7EC4A7', '#6CC4E4'];
+    var JITTER = 0.55, FRONT = 0.07, SHARE = 0.22, EDGE = 0.05;
+    var seed = 1234567;
+    var rand = function () { seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) | 0; return (seed >>> 0) / 4294967296; };
+    var state = bands.map(function (el) { return { el: el, canvas: $('canvas', el), cells: [], last: -1 }; });
+    function layout(st) {
+      var size = window.innerWidth < 768 ? 20 : 30;
+      st.el.style.height = '';
+      var rowsFit = Math.max(1, Math.round(st.el.clientHeight / size));
+      st.el.style.height = rowsFit * size + 'px';
+      var w = st.el.clientWidth, h = st.el.clientHeight, dpr = window.devicePixelRatio || 1;
+      st.canvas.width = Math.round(w * dpr);
+      st.canvas.height = Math.round(h * dpr);
+      var cols = Math.ceil(w / size), rows = Math.ceil(h / size);
+      st.cells = [];
+      for (var r = 0; r < rows; r += 1) {
+        var fromBottom = (rows - 1 - r) / Math.max(1, rows - 1);
+        for (var c = 0; c < cols; c += 1) {
+          st.cells.push({ x: c * size, y: h - (rows - r) * size,
+            t: (fromBottom * (1 - JITTER) + rand() * JITTER) * (1 - FRONT),
+            accent: rand() < SHARE ? ACCENTS[Math.floor(rand() * ACCENTS.length)] : null });
+        }
+      }
+      st.size = size; st.last = -1;
+    }
+    function draw(st, p) {
+      if (Math.abs(p - st.last) < 0.001) { return; }
+      st.last = p;
+      var g = st.canvas.getContext('2d');
+      var sx = st.canvas.width / st.el.clientWidth, sy = st.canvas.height / st.el.clientHeight;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = st.el.getAttribute('data-from');
+      g.fillRect(0, 0, st.canvas.width, st.canvas.height);
+      var to = st.el.getAttribute('data-to');
+      for (var i = 0; i < st.cells.length; i += 1) {
+        var cell = st.cells[i], lead = p - cell.t;
+        if (lead <= 0) { continue; }
+        var x0 = Math.round(cell.x * sx), x1 = Math.round((cell.x + st.size) * sx);
+        var y0 = Math.round(cell.y * sy), y1 = Math.round((cell.y + st.size) * sy);
+        g.fillStyle = cell.accent && lead < FRONT ? cell.accent : to;
+        g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
+    }
+    function progress(st) {
+      var r = st.el.getBoundingClientRect(), vh = window.innerHeight;
+      var span = vh * (1 - EDGE) + r.height;
+      var p = st.el.getAttribute('data-timing') === 'out' ? (vh * (1 - EDGE) - r.top) / span : (vh - r.top) / span;
+      return Math.min(1, Math.max(0, p));
+    }
+    var ticking = false;
+    function update() { ticking = false; state.forEach(function (st) { draw(st, reduced ? 0.5 : progress(st)); }); }
+    function relayout() { state.forEach(layout); update(); }
+    relayout();
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', debounce(relayout, 150));
+  })();
+
+  /* ---------- home: 'Where NYC's' darkens as Our Team scrolls in, and lightens again on the way back ---------- */
+  var collideSec = $('.collide');
+  var teamSec = $('.team-sec');
+  if (collideSec && teamSec) {
+    var dim = function () {
+      var top = teamSec.getBoundingClientRect().top, vh = window.innerHeight;
+      var k = Math.min(1, Math.max(0, (vh * 0.8 - top) / (vh * 0.45)));
+      collideSec.style.setProperty('--k', k.toFixed(3));
+      collideSec.setAttribute('data-theme', k > 0.5 ? 'night' : 'white');
+    };
+    window.addEventListener('scroll', dim, { passive: true });
+    window.addEventListener('resize', dim);
+    dim();
   }
 
   /* ---------- home: design, tech and research light up ---------- */

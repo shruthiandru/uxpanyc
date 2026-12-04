@@ -32,7 +32,8 @@ One-time setup, if the first run fails at "Configure Pages": repository **Settin
 - **Hero**: gradient grid; squares light up in the logo colours under the pointer; UXPA NYC scrambles on hover.
 - **Hero to punch card**: on scroll the hero folds into the punch card on the dark grid (GSAP ScrollTrigger).
 - **Menu**: rounded glass bar that shrinks to a pill while scrolling. Open, it gets the punch-card corner and takes its colours from the page underneath (hero, dark or white).
-- **Black and white**: the whole page flips between black and white as sections reach the middle of the window; the new colour takes over the background square by square, with a few squares flashing the logo colours.
+- **Pixel bands**: between a black and a white section (Home: Donate to 'Where NYC's'; Events: Upcoming to Past; every page into the footer) the next colour takes over square by square as you scroll, with a few squares flashing the logo colours.
+- **'Where NYC's'** darkens smoothly to black as Our Team scrolls in, and lightens again on the way back; Our Team stays white.
 - **Photos**: blue-tinted everywhere; an event's photo turns full colour while you point at that event.
 - **Events page**: the open event becomes the punch card. Hover on desktop, tap on phones.
 - **Event page**: sticky date and Buy tickets on desktop; a ticket bar slides up on phones.
