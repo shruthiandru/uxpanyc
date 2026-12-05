@@ -361,7 +361,7 @@ html:not(.stack-off) .stack>.sec{position:sticky;top:var(--stick,0px);box-shadow
 .footer{position:relative;overflow:hidden;display:flex;flex-direction:column;background-color:var(--night);background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:var(--cell) var(--cell);color:#fff}
 .footer__cols{position:relative;display:flex;justify-content:space-between;gap:32px;padding:var(--cell) var(--e) 0;font-size:14px;line-height:1.6;pointer-events:none}
 .footer__cols>div{flex:0 1 auto;min-width:0}
-.footer__cols a{display:block;width:fit-content;color:#fff;pointer-events:auto}
+.footer__cols a{display:block;width:fit-content;margin-bottom:6px;color:#fff;pointer-events:auto}
 .footer__cols a.inline{display:inline}
 .footer__lbl{font-family:var(--mono);margin-bottom:14px;font-size:14px;line-height:1.3;letter-spacing:0;text-transform:lowercase;color:var(--concrete)}
 .footer__lead{max-width:26ch;margin-bottom:6px}
