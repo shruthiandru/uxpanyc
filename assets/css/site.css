@@ -181,7 +181,7 @@ a:hover{text-decoration-thickness:3px}
 
 /* ---------- home: where nyc's design, tech and research worlds collide ----------
    Dark illustration; the words start grey and light up as you scroll (where nyc's and worlds collide white,
-   design green, tech blue, research purple). Squares light up under the pointer in the bright version of the
+   design green, tech blue, research lime). Squares light up under the pointer in the bright version of the
    illustration. As Our team arrives, the section fades to white (--k: 1 dark, 0 white). */
 .collide{--k:1;position:relative;overflow:hidden;min-height:max(140vh,860px);padding:var(--pad) var(--e);background:color-mix(in srgb,#081437 calc(var(--k) * 100%),#fff);color:color-mix(in srgb,#7A8099 calc(var(--k) * 100%),#A5ABA9)}
 .collide::before{content:'';position:absolute;inset:0;background:url(../img/collide-dim.webp) 50% 50%/cover no-repeat;opacity:var(--k);pointer-events:none}
@@ -189,7 +189,7 @@ a:hover{text-decoration-thickness:3px}
 .collide__text{position:relative;z-index:1;padding:0 16px;font-size:clamp(44px,8.8vw,128px);line-height:.98;letter-spacing:-.05em}
 .w{font-weight:inherit;transition:color .6s}
 .w.on{color:color-mix(in srgb,#fff calc(var(--k) * 100%),#131A40)}
-.w.g.on{color:var(--green)}.w.b.on{color:var(--cyan)}.w.p.on{color:#9D7CFF}
+.w.g.on{color:var(--green)}.w.b.on{color:var(--cyan)}.w.p.on{color:color-mix(in srgb,var(--lime) calc(var(--k) * 100%),var(--indigo))}
 @media (max-width:767px){
   .collide{min-height:130vh;min-height:130svh;padding-top:calc(var(--pad) + 64px)}
 }
