@@ -324,7 +324,7 @@ html:not(.stack-off) .stack>.sec{position:sticky;top:var(--stick,0px);box-shadow
 .values summary::after{content:'+';flex:none;font-size:34px;font-weight:300;line-height:1}
 .values details[open] summary::after{content:'\2212'}
 .values details p{max-width:68ch;padding:0 0 24px}
-.duo{margin:0 var(--e);aspect-ratio:8/3}
+.duo{margin:0 calc(var(--e) - 16px);aspect-ratio:8/3}
 .timeline{position:relative;padding-left:40px}
 .timeline::before{content:'';position:absolute;left:6px;top:12px;bottom:12px;width:2px;background:var(--sep)}
 .timeline li{position:relative;padding-bottom:32px}
