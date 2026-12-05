@@ -372,7 +372,7 @@
       if (reduced) { words.forEach(function (w) { w.classList.add('on'); }); return; }
       var r = collide.getBoundingClientRect();
       var vh = window.innerHeight;
-      var p = (vh * 0.85 - r.top) / (vh * 0.6);
+      var p = (vh * 0.85 - r.top) / (vh * 1.0);
       var lit = p <= 0 ? 0 : (p >= 1 ? STEPS : Math.floor(p * STEPS));
       words.forEach(function (w) { w.classList.toggle('on', +w.getAttribute('data-step') < lit); });
     };
